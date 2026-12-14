@@ -10,5 +10,6 @@
   "not_triggers": [],
   "link_check_dir": "",
   "page_url": "",
-  "slack_channel_id": ""
+  "slack_channel_id": "",
+  "brand_voice_file": ""
 }

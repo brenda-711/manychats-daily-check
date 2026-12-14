@@ -94,12 +94,26 @@ def main():
     # missed keyword comments
     tc = h.get("trigger_comments", {})
     missed = h.get("missed_samples", [])
+    # fixes drafted by the daily run (state/fixes.json, keyed by comment id, today only)
+    fixes = {}
+    fp = os.path.join(BASE, "state", "fixes.json")
+    if os.path.exists(fp):
+        fj = json.load(open(fp))
+        if fj.get("date") == today:
+            fixes = {str(f["cid"]): f for f in fj.get("fixes", [])}
+    def fix_html(m):
+        f = fixes.get(str(m.get("cid", "")))
+        if not f:
+            return ""
+        return (f'<br><span class="fix"><span class="mono">Fix ready</span> Reply: "{E(f["comment_reply"])}"'
+                f'<br>DM: "{E(f["dm"])}"' + (f' <a href="{E(f["dm_link"])}">link</a>' if f.get("dm_link") else "") + '</span>')
     if missed:
         rate = tc.get("reply_rate")
         lvl = "red" if (rate is not None and rate < 0.8) else "yellow"
         n = tc.get("unreplied_past_grace", len(missed))
-        rows = "".join(f'<li><a href="{E(m["post"])}c/{E(str(m.get("cid","")))}/">@{E(m["username"])}</a> commented "{E(m["text"][:40])}"</li>' for m in missed[:10])
-        issues.append((lvl, f"{n} keyword comment{'s' if n != 1 else ''} got no DM", f"ManyChat answered {tc.get('replied',0)} of {tc.get('total',0)} keyword comments in the last 26 hours. Reply to these by hand:<ul>{rows}</ul>", None))
+        rows = "".join(f'<li><a href="{E(m["post"])}c/{E(str(m.get("cid","")))}/">@{E(m["username"])}</a> commented "{E(m["text"][:40])}"{fix_html(m)}</li>' for m in missed[:10])
+        lead = "Fixes are drafted below and posted to Slack for approval." if fixes else "Reply to these by hand:"
+        issues.append((lvl, f"{n} keyword comment{'s' if n != 1 else ''} got no DM", f"ManyChat answered {tc.get('replied',0)} of {tc.get('total',0)} keyword comments in the last 26 hours. {lead}<ul>{rows}</ul>", None))
 
     for b in broken_links:
         issues.append(("red", f"Broken link: {b['flow']}", f"Button \"{b['button']}\": {b['why']}", None))
@@ -250,10 +264,20 @@ def main():
         sl.append(f"**{head}:**")
         for lv, t, d, l in issues:
             if missed and t.endswith("got no DM"):
-                sl.append(f"• {t}, reply by hand:")
-                sl += [f"    ◦ @{m['username']} (\"{m['text'][:30]}\")" for m in missed[:10]]
+                sl.append(f"• {t}" + (", fixes ready below" if fixes else ", reply by hand:"))
+                if not fixes:
+                    sl += [f"    ◦ @{m['username']} (\"{m['text'][:30]}\")" for m in missed[:10]]
             else:
                 sl.append(f"• {t}")
+        sl.append("")
+    fx = [(m, fixes[str(m.get("cid", ""))]) for m in missed[:10] if str(m.get("cid", "")) in fixes]
+    if fx:
+        sl.append("**Fix ready (approve to send)**")
+        for i, (m, f) in enumerate(fx, 1):
+            sl.append(f"{i}. @{m['username']} commented \"{m['text'][:40]}\" on {m['post']}c/{m.get('cid','')}/")
+            sl.append(f"    ◦ Comment reply: \"{f['comment_reply']}\"")
+            sl.append(f"    ◦ DM: \"{f['dm']}\"" + (f" {f['dm_link']}" if f.get("dm_link") else ""))
+        sl.append(f"_After the owner approves, send exactly this text from @{CFG.get('ig_username', 'the account')} on Instagram: the comment reply on the comment, the DM as a new message to that person._")
         sl.append("")
     okbits = []
     if chk.get("manychat_api") == "ok":
@@ -316,6 +340,7 @@ ul>li+li:before{{content:"";position:absolute;top:0;left:20px;right:20px;border-
 a{{color:var(--ink);text-decoration:underline;text-decoration-color:var(--mut);text-underline-offset:3px}}.go{{flex:none;font:400 12px "DM Mono",monospace;text-transform:uppercase;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:4px 10px}}
 li.i small ul{{background:none;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;margin-top:6px;padding:0}}li.i small ul li{{padding:3px 0;min-height:0;display:block}}li.i small ul li:before{{display:none}}
 details summary{{list-style:none;cursor:pointer;font:400 12px "DM Mono",monospace;text-transform:uppercase;letter-spacing:.04em;padding:14px 20px;min-height:44px}}details summary::-webkit-details-marker{{display:none}}
+.fix{{display:block;margin-top:4px;padding:8px 10px;border-radius:12px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06));color:var(--ink)}}.fix .mono{{font-size:10px;color:var(--mut);margin-right:6px}}
 .foot{{font-size:13px;color:var(--mut);margin:10px 8px 0}}
 @media(min-width:760px){{main{{max-width:1240px;padding:48px 32px 64px}}.cols{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}}.head{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:end}}.hero{{margin:0;width:100%}}}}
 @media(min-width:1200px){{main{{padding:64px 48px 72px}}.cols{{gap:0 40px}}.head{{gap:40px}}}}
