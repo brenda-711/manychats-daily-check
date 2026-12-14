@@ -1,0 +1,21 @@
+{
+ "read_at": "2026-01-15T08:05:00-05:00",
+ "signed_in": true,
+ "flows": [
+  ["LIVE", "NEW FOLLOWER WELCOME", 52000, null, "follow", ""],
+  ["LIVE", "Community invite test (community)", 310, null, "any", "community"],
+  ["LIVE", "Design funnel", 1200, 28.5, "any", "design"],
+  ["LIVE", "Lamps collection (lamp)", 64, 61.0, "specific", "lamp"]
+ ],
+ "newfollower": {
+  "split": "A 50 / B 50",
+  "steps": [
+   {"key": "A", "name": "Welcome text", "button": "JOIN US", "sent": 4100, "opened": 2700, "clicks": 230},
+   {"key": "B", "name": "Welcome card", "button": "SHOW ME", "sent": 4080, "opened": 2650, "clicks": 300}
+  ]
+ },
+ "community": {"since": "Jan 2", "arms": [
+  {"key": "A", "name": "Welcome only", "button": "join", "sent": 100, "opened": 52, "first_tap": 33, "invite_sent": null, "accept": null, "followup_sent": 0, "followup_tap": 0},
+  {"key": "B", "name": "Send my invite", "button": "send my invite", "sent": 104, "opened": 75, "first_tap": 55, "invite_sent": 55, "accept": 42, "followup_sent": 8, "followup_tap": 2}
+ ]}
+}

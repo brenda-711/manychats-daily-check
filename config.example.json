@@ -1,0 +1,14 @@
+{
+  "data_dir": "~/manychat-daily",
+  "ig_user_id": "1784xxxxxxxxxxxxx",
+  "ig_username": "yourbrand",
+  "meta_token_file": "~/.meta_token",
+  "manychat_token_file": "~/.manychat_token",
+  "manychat_account": "fb1234567",
+  "new_follower_flow_id": "content20250101000000_000000",
+  "default_triggers": ["design", "community"],
+  "not_triggers": [],
+  "link_check_dir": "",
+  "page_url": "",
+  "slack_channel_id": ""
+}

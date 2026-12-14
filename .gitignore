@@ -1,0 +1,11 @@
+config.json
+*.tok
+.manychat_token
+.meta_token
+reads/
+state/
+index.html
+summary.txt
+slack.txt
+__pycache__/
+.DS_Store
